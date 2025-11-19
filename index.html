@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Organic Products Store</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f8f2;
+            color: #2d472c;
+        }
+        header {
+            background: #6ab04c;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            background: #88c57a;
+            padding: 10px;
+        }
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .hero {
+            background: url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1500&q=80') no-repeat center/cover;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 2px 2px 6px #000;
+        }
+        .products {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+        }
+        .product-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .product-card button {
+            background: #6ab04c;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 10px;
+            color: white;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        footer {
+            background: #2d472c;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 40px;
+        }
+            .product-card img:hover {
+            transform: scale(1.08);
+            transition: 0.3s ease;
+        }
+
+        .product-card img {
+            transition: 0.3s ease;
+        }
+        .carousel-container {
+            max-width: 100%;
+            position: relative;
+            margin: auto;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-bottom: 4px solid #6ab04c;
+        }
+        .fade {
+            animation-name: fadeEffect;
+            animation-duration: 1.5s;
+        }
+        @keyframes fadeEffect {
+            from {opacity: .4}
+            to {opacity: 1}
+        }
+        .caption {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 28px;
+            background: rgba(0,0,0,0.4);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+</style>
+</head>
+<body>
+
+<header>Organic Nature - Pure & Healthy Living</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#products">Products</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+</nav>
+
+<!-- Carousel Section -->
+<div class="carousel-container">
+    <div class="carousel-slide fade">
+        <img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1500&q=80" />
+        <div class="caption">Organic Farming Lands</div>
+    </div>
+    <div class="carousel-slide fade">
+        <img src="https://images.unsplash.com/photo-1492496913980-501348b61469?auto=format&fit=crop&w=1500&q=80" />
+        <div class="caption">Fresh Organic Agriculture</div>
+    </div>
+    <div class="carousel-slide fade">
+        <img src="https://images.unsplash.com/photo-1524594154908-edd4634d0485?auto=format&fit=crop&w=1500&q=80" />
+        <div class="caption">Natural & Eco-friendly Farming</div>
+    </div>
+</div>
+
+<section class="products" id="products">
+    <div class="product-card">
+        <img src="c:\Users\19nee\OneDrive\Desktop\organic images\WhatsApp Image 2025-11-19 at 11.14.35_2c4a7911.jpg" alt="Organic Vegetables" />
+        <h3>BSL4</h3>
+        <p>BSL4 is a nano-formulated crop protector containing nano silver, nano copper, and colloidal particles that damage microbial cells by causing cold injury and disrupting their metabolic system.</p>
+        <button onclick="addToCart('Organic Vegetables')">Add to Cart</button>
+    </div>
+
+    
+    <div class="product-card">
+        <img src="assests/organic images/Belom FS S1 S2 S3.pdf" />
+        <h3>CANMAG</h3>
+        <p>Cancag (Calcium Nitrate) provides essential calcium and nitrogen that strengthen plant cells, improve root growth, and support healthy overall plant development.</p>
+        <button onclick="addToCart('Cold Pressed Oil')">Add to Cart</button>
+    </div>
+    
+    
+    <div class="product-card">
+        <img src="c:\Users\19nee\OneDrive\Desktop\organic images\WhatsApp Image 2025-11-19 at 11.14.35_2c4a7911.jpg" alt="Cold Pressed Oil" />
+        <h3>POSHAK </h3>
+        <p>Poshak promotes better flowering and fruiting by providing essential minerals like phosphorus, potassium, calcium, boron, and magnesium.</p>
+        <button onclick="addToCart('Cold Pressed Oil')">Add to Cart</button>
+    </div>
+
+    <div class="product-card">
+        <img src="c:\Users\19nee\OneDrive\Desktop\organic images\WhatsApp Image 2025-11-19 at 11.14.35_2c4a7911.jpg" alt="Cold Pressed Oil" />
+        <h3>Belom</h3>
+        <p>Belom delivers high efficacy with controlled nutrient release, enhancing performance and helping plants express their full genetic potential.</p>
+        <button onclick="addToCart('Cold Pressed Oil')">Add to Cart</button>
+    </div>
+
+    <div class="product-card">
+        <img src="c:\Users\19nee\OneDrive\Desktop\organic images\WhatsApp Image 2025-11-19 at 11.14.35_2c4a7911.jpg" alt="Organic Honey" />
+        <h3>Nutri 6</h3>
+        <p>mineral-rich crop supplement that boosts plant growth, improves nutrient absorption, and protects against harmful microorganisms.</p>
+        <button onclick="addToCart('Organic Honey')">Add to Cart</button>
+    </div>
+
+    <div class="product-card">
+        <img src="c:\Users\19nee\OneDrive\Desktop\organic images\WhatsApp Image 2025-11-19 at 11.14.35_2c4a7911.jpg" alt="Herbal Tea" />
+        <h3>Vernix</h3>
+        <p>Vernix provides a formula of six micronutrients fortified with vital elements to ensure higher and remarkable crop yields.</p>
+        <button onclick="addToCart('Herbal Tea')">Add to Cart</button>
+    </div>
+
+<div class="product-card">
+        <img src="c:\Users\19nee\OneDrive\Desktop\organic images\WhatsApp Image 2025-11-19 at 11.14.35_2c4a7911.jpg" alt="Herbal Tea" />
+        <h3>High K and King K</h3>
+        <p>High K and King K enhance the size and color of fruits and vegetables by supplying essential calcium, potassium, and magnesium.</p>
+        <button onclick="addToCart">Add to Cart</button>
+    </div>
+</section>
+
+<footer>
+    Copyright © 2025 Organic Nature | All Rights Reserved
+</footer>
+
+<script>
+    function addToCart(item) {
+        alert(item + " has been added to your cart!");
+    }
+let carouselIndex = 0;
+showCarousel();
+function showCarousel() {
+    let slides = document.getElementsByClassName("carousel-slide");
+    for (let i = 0; i < slides.length; i++) {
+        slides[i].style.display = "none";
+    }
+    carouselIndex++;
+    if (carouselIndex > slides.length) {carouselIndex = 1}
+    slides[carouselIndex - 1].style.display = "block";
+    setTimeout(showCarousel, 3000);
+}
+</script>
+
+</body>
+</html>
