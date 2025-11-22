@@ -1,0 +1,54 @@
+<input id="signupName" placeholder="Name">
+<input id="signupEmail" placeholder="Email">
+<input id="signupPass" type="password" placeholder="Password">
+<button class="btn" onclick="signupUser()">Sign Up</button>
+
+<script>
+const supabase = supabase.createClient(
+  "https://lgwjgdnmnaesimezfazu.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxnd2pnZG5tbmFlc2ltZXpmYXp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTUyMjMsImV4cCI6MjA3OTI5MTIyM30.q53rXc6EyJ4cryZ2Ll1itYur4vNbeR_KleBZGU49MUw"
+);
+
+async function signupUser(){
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const pass = document.getElementById("signupPass").value.trim();
+
+    if(!name || !email || !pass){
+        alert("Please fill all fields");
+        return;
+    }
+
+    // Create user
+    const { data, error } = await supabase.auth.signUp({
+        email: email,
+        password: pass
+    });
+
+    if(error){
+        alert(error.message);
+        return;
+    }
+
+    // If email confirmation is required, data.user may be null
+    const userId = data.user ? data.user.id : null;
+
+    if(userId){
+        // Insert into notes table
+        const { error: insertError } = await supabase
+            .from("notes")
+            .insert([{ id: userId, name: name, email: email }]);
+        if(insertError){
+            alert("Error saving profile: " + insertError.message);
+            return;
+        }
+    } else {
+        alert("Signup successful! Please confirm your email before login.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    alert("Signup successful!");
+    window.location.href = "login.html";
+}
+</script>

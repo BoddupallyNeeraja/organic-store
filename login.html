@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Organic Nature</title>
+    <style>
+        body{margin:0;font-family:Inter,Arial;background:#f4f8f2;
+        display:flex;justify-content:center;align-items:center;height:100vh;}
+        .card{background:white;padding:30px;width:350px;border-radius:14px;
+        box-shadow:0 10px 25px rgba(0,0,0,0.1);border-top:6px solid #6ab04c;}
+        input{width:100%;padding:10px;margin:10px 0;border-radius:8px;
+        border:1px solid #b6d8b0;}
+        .btn{width:100%;padding:12px;border:none;background:#6ab04c;color:white;
+        font-size:18px;margin-top:10px;border-radius:8px;cursor:pointer;}
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<div class="card">
+    <h2 style="color:#2d472c">Login</h2>
+
+    <input id="loginEmail" placeholder="Email">
+    <input id="loginPass" type="password" placeholder="Password">
+
+    <button class="btn" onclick="loginUser()">Login</button>
+
+    <p style="margin-top:10px">
+        Don't have an account? <a href="signup.html">Sign Up</a>
+    </p>
+</div>
+
+<script>
+const client = supabase.createClient(
+    "https://lgwjgdnmnaesimezfazu.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxnd2pnZG5tbmFlc2ltZXpmYXp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTUyMjMsImV4cCI6MjA3OTI5MTIyM30.q53rXc6EyJ4cryZ2Ll1itYur4vNbeR_KleBZGU49MUw"
+);
+
+async function loginUser(){
+    const email = document.getElementById("loginEmail").value.trim();
+    const pass = document.getElementById("loginPass").value.trim();
+
+    if(!email || !pass){
+        alert("Please enter all fields");
+        return;
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: pass
+    });
+
+    if(error){
+        alert(error.message);
+        return;
+    }
+
+    alert("Login successful!");
+    window.location.href = "dashboard.html";
+}
+</script>
+
+</body>
+</html>
