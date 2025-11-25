@@ -5,7 +5,7 @@
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Organic Nature - Store</title>
+<title>BioFactor</title>
 <style>
 :root{--green:#6ab04c;--dark:#2d472c;--muted:#f4f8f2}
 *{box-sizing:border-box}
@@ -18,24 +18,26 @@ body{margin:0;font-family:Inter, Arial, sans-serif;background:var(--muted);color
 .carousel-slide img{width:100%;height:100%;object-fit:cover}
 
 /* Header */
-.promo{background:#eaf7e8;color:var(--dark);padding:8px;text-align:center;font-weight:600}
-header.site-header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:white;border-bottom:1px solid #e6efe2;position:sticky;top:0;z-index:900}
+.promo{background:#eaf7e8;color:var(--dark);padding:8px;text-align:center;font-weight:600;font-size:14px}
+header.site-header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:white;border-bottom:1px solid #e6efe2;position:sticky;top:0;z-index:900;flex-wrap:wrap}
 .brand{font-size:20px;font-weight:800;color:var(--green);display:flex;align-items:center;gap:10px}
-.main-menu-btn{background:var(--green);color:white;padding:8px 12px;border-radius:8px;cursor:pointer;position:relative;border:none;font-weight:700}
+.main-menu-btn{background:var(--green);color:white;padding:8px 12px;border-radius:8px;cursor:pointer;position:relative;border:none;font-weight:700;font-size:14px}
 .main-menu-wrapper{position:relative}
 .submenu{display:none;position:absolute;top:calc(100% + 8px);left:0;background:white;border:1px solid #ddd;border-radius:8px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,0.12);z-index:1500;min-width:220px}
 .submenu ul{list-style:none;margin:0;padding:0}
-.submenu ul li{padding:8px 12px;cursor:pointer;border-bottom:1px solid #f0f0f0}
+.submenu ul li{padding:8px 12px;cursor:pointer;border-bottom:1px solid #f0f0f0;font-size:14px}
 .submenu ul li:last-child{border-bottom:none}
 .submenu ul li:hover{background:#f0ffe8}
 
 /* top controls */
-.top-controls{margin-left:auto;display:flex;align-items:center;gap:12px}
-.search input{padding:8px;border-radius:8px;border:1px solid #d7e8d3;min-width:220px}
-.btn{background:var(--green);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
-.cart-btn{background:white;color:var(--dark);border:1px solid #e0e0e0;padding:8px 12px;border-radius:8px;display:flex;align-items:center;gap:8px}
-.cart-count{background:var(--green);color:white;border-radius:50%;padding:2px 8px;font-weight:700}
-.user-display{padding:6px 10px;border-radius:8px;background:#f0fff0;color:var(--dark);font-weight:700}
+.top-controls{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.search{display:flex;gap:6px;align-items:center}
+.search input{padding:8px;border-radius:8px;border:1px solid #d7e8d3;min-width:220px;font-size:14px}
+.btn{background:var(--green);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
+.btn:hover{opacity:0.9}
+.cart-btn{background:white;color:var(--dark);border:1px solid #e0e0e0;padding:8px 12px;border-radius:8px;display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.cart-count{background:var(--green);color:white;border-radius:50%;padding:2px 8px;font-weight:700;font-size:12px}
+.user-display{padding:6px 10px;border-radius:8px;background:#f0fff0;color:var(--dark);font-weight:700;font-size:13px}
 
 /* Layout */
 .container{display:grid;grid-template-columns:260px 1fr;gap:20px;padding:20px}
@@ -43,51 +45,172 @@ header.site-header{display:flex;align-items:center;gap:12px;padding:12px 16px;ba
 .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
 .card{background:white;border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,0.06);display:flex;flex-direction:column}
 .card img{width:100%;height:160px;object-fit:cover;border-radius:8px;cursor:pointer}
-.card h4{margin:10px 0 6px}
-.price{font-weight:800;color:var(--green);margin-bottom:8px}
+.card h4{margin:10px 0 6px;font-size:15px}
+.price{font-weight:800;color:var(--green);margin-bottom:8px;font-size:16px}
 .small{font-size:13px;color:#666}
 .actions{margin-top:auto;display:flex;gap:8px}
 
 /* Cart */
-#cart{position:fixed;right:18px;top:86px;width:360px;background:white;padding:16px;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.12);display:none;z-index:1200}
+#cart{position:fixed;right:18px;top:86px;width:360px;background:white;padding:16px;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.12);display:none;z-index:1200;max-height:70vh;overflow-y:auto}
 #cart ul{list-style:none;padding:0;margin:0;max-height:320px;overflow:auto}
-#cart li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0}
-.qty-controls button{padding:4px 8px;border-radius:6px;border:1px solid #ddd;background:white;cursor:pointer}
+#cart li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+.qty-controls button{padding:4px 8px;border-radius:6px;border:1px solid #ddd;background:white;cursor:pointer;font-size:12px}
 
 /* Product details */
 #detailSection{background:white;margin:20px;padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.08);display:none}
 #detailSection img{width:260px;height:260px;object-fit:cover;border-radius:12px}
 .detail-box{display:flex;gap:20px;flex-wrap:wrap}
-.qa-box{background:#f0ffe8;padding:12px;margin-top:10px;border-left:5px solid #4d8f37;border-radius:8px}
-.store-info{margin-top:16px;padding:12px;background:#e8f7dd;border-radius:8px;border-left:5px solid #2e7d32}
+.qa-box{background:#f0ffe8;padding:12px;margin-top:10px;border-left:5px solid #4d8f37;border-radius:8px;font-size:14px}
+.store-info{margin-top:16px;padding:12px;background:#e8f7dd;border-radius:8px;border-left:5px solid #2e7d32;font-size:14px}
 
 /* badges row */
-.badges{display:flex;gap:12px;margin:10px 0}
-.badge{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#f7fff7;border:1px solid #e8f7e8}
+.badges{display:flex;gap:12px;margin:10px 0;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#f7fff7;border:1px solid #e8f7e8;font-size:13px}
 
 /* Footer */
-footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;border-top:1px solid #eee;margin-top:30px}
+footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;border-top:1px solid #eee;margin-top:30px;font-size:14px}
 
 /* Bottom nav (fixed) */
 .bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:white;border-top:2px solid #d0e8cd;display:flex;justify-content:space-around;padding:10px 0;z-index:2000}
-.bottom-nav .item{text-align:center;font-size:13px;color:var(--dark);cursor:pointer}
-.bottom-nav .item span{display:block;font-size:20px}
+.bottom-nav .item{text-align:center;font-size:11px;color:var(--dark);cursor:pointer;flex:1}
+.bottom-nav .item span{display:block;font-size:18px;margin-bottom:2px}
 
-/* responsive */
-@media(max-width:900px){
-  .container{grid-template-columns:1fr;padding:12px}
-  .filters{order:2}
-  .search input{min-width:120px}
-  #detailSection img{width:100%;height:auto}
+/* Tablet responsive */
+@media(max-width:1024px){
+  .container{grid-template-columns:1fr;padding:16px;gap:16px}
+  .filters{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .search input{min-width:150px}
+  #detailSection img{width:200px;height:200px}
   .detail-box{flex-direction:column;align-items:center}
   .brand{font-size:18px}
-  .main-menu-btn{padding:8px}
+  #cart{width:90vw;max-width:360px;right:5vw}
+}
+
+/* Mobile responsive (768px and below) */
+@media(max-width:768px){
+  body{padding-bottom:80px}
+  
+  .carousel-container{height:240px}
+  .promo{font-size:12px;padding:6px}
+  
+  header.site-header{padding:10px;gap:8px}
+  .brand{font-size:16px;gap:6px}
+  nav{display:none !important}
+  
+  .top-controls{margin-left:0;width:100%;order:3;justify-content:flex-start;gap:8px}
+  .search{width:100%;flex-direction:column}
+  .search input{min-width:100%;width:100%;padding:6px}
+  .search .btn{width:100%}
+  
+  #sortSelect{width:100%;padding:6px;font-size:12px;border-radius:6px;border:1px solid #d7e8d3}
+  
+  .top-controls > div:last-of-type{display:flex;gap:6px;width:100%;order:4}
+  .top-controls .btn{flex:1;padding:6px 8px;font-size:12px}
+  
+  .container{padding:12px}
+  .filters{grid-template-columns:repeat(2,1fr);padding:12px}
+  .filters input[type="text"]{width:100%;padding:6px;font-size:12px}
+  .filters label{font-size:13px;display:block;margin:6px 0}
+  
+  .product-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .card{padding:10px}
+  .card img{height:120px}
+  .card h4{font-size:13px;margin:8px 0 4px}
+  .price{font-size:14px}
+  .card .actions .btn{padding:6px 10px;font-size:12px;width:100%}
+  
+  #detailSection{margin:12px;padding:16px}
+  #detailSection img{width:160px;height:160px}
+  .detail-box{gap:12px}
+  .detail-box > div{max-width:100%}
+  
+  #cart{width:95vw;max-width:none;right:2.5vw;top:70px}
+  #cart h3{margin:0 0 12px 0;font-size:16px}
+  #cart li{font-size:12px;flex-direction:column;align-items:flex-start;gap:6px}
+  
+  .bottom-nav{padding:8px 0}
+  .bottom-nav .item{font-size:10px}
+  .bottom-nav .item span{font-size:16px;margin-bottom:1px}
+  
+  footer.site-footer{padding:16px;font-size:12px}
+}
+
+/* Small mobile (480px and below) */
+@media(max-width:480px){
+  body{padding-bottom:70px}
+  
+  .carousel-container{height:180px}
+  .promo{font-size:11px;padding:4px}
+  
+  header.site-header{padding:8px;gap:6px}
+  .brand{font-size:14px;gap:4px}
+  .main-menu-btn{padding:6px 8px;font-size:12px}
+  
+  .top-controls{gap:4px}
+  .search input{padding:5px;font-size:12px}
+  .btn{padding:6px 8px;font-size:12px}
+  
+  #sortSelect{font-size:11px;padding:5px}
+  
+  .filters{padding:10px;grid-template-columns:1fr}
+  .filters .small{font-size:12px}
+  .filters input[type="text"]{padding:5px;font-size:11px}
+  
+  .product-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .card{padding:8px}
+  .card img{height:100px}
+  .card h4{font-size:12px;margin:6px 0 3px}
+  .price{font-size:13px;margin-bottom:6px}
+  .small{font-size:11px}
+  
+  #detailSection{margin:8px;padding:12px}
+  #detailSection h2{font-size:18px;margin:0 0 12px 0}
+  #detailSection img{width:100%;height:auto;max-height:200px}
+  .detail-box{gap:10px}
+  
+  #cart{width:100vw;right:0;top:65px;border-radius:12px 12px 0 0}
+  #cart h3{font-size:14px;margin:8px 0}
+  #cart ul{max-height:50vh}
+  
+  .qa-box{padding:10px;margin-top:8px;font-size:12px}
+  .qa-box h4{font-size:13px;margin:0 0 6px 0}
+  
+  .store-info{padding:10px;font-size:12px}
+  .store-info h4{font-size:13px;margin:0 0 6px 0}
+  .store-info p{margin:4px 0;font-size:11px}
+  
+  .badges{gap:8px}
+  .badge{padding:6px;font-size:11px;gap:4px}
+  
+  .bottom-nav{padding:6px 0}
+  .bottom-nav .item{font-size:9px}
+  .bottom-nav .item span{font-size:14px;margin-bottom:0}
+  
+  footer.site-footer{padding:12px;font-size:11px}
+  footer.site-footer p{margin:4px 0}
+}
+
+/* Extra small mobile (360px and below) */
+@media(max-width:360px){
+  .carousel-container{height:150px}
+  .brand{font-size:13px}
+  .main-menu-btn{padding:5px 6px;font-size:11px}
+  
+  .product-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .card{padding:6px}
+  .card img{height:90px}
+  .card h4{font-size:11px}
+  .price{font-size:12px}
+  
+  #detailSection{margin:6px;padding:10px}
+  #detailSection img{max-height:180px}
+  
+  .bottom-nav .item{font-size:8px} 
+  .bottom-nav .item span{font-size:13px}
 }
 </style>
 </head>
 <body>
-
-<div class="promo">Free Delivery on Orders Above ₹499 • Use Code: GREEN10</div>
 
 <!-- Carousel -->
 <div class="carousel-container" id="top">
@@ -113,13 +236,13 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
       </div>
     </div>
 
-    <div class="brand">Organic Nature</div>
+    <div class="brand">BIOFACTOR</div>
   </div>
 
   <nav style="display:flex;gap:12px" aria-label="Main navigation">
     <a href="#top" class="small">Home</a>
     <a href="#products" class="small">Products</a>
-    <a href="#about" class="small">About</a>
+    <a href="#about" class="small" onclick="showAboutProducts(event)">About</a>
   </nav>
 
   <div class="top-controls" role="search">
@@ -135,8 +258,15 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
     </select>
     <button class="cart-btn" onclick="toggleCart()" aria-haspopup="true" aria-expanded="false">🛒 Cart <span id="cart-count" class="cart-count">0</span></button>
     <div style="display:flex;gap:8px;align-items:center">
-      <a href="login.html" class="btn" style="text-decoration:none">Login</a>
-      <a href="signup.html" class="btn" style="text-decoration:none;background:#fff;color:var(--green);border:1px solid #d7e8d3">Sign Up</a>
+      <div id="userInfoDisplay" style="display:none;gap:8px;align-items:center">
+        <span class="user-display" id="userNameDisplay"></span>
+        <a href="dashboard.html" class="btn" style="text-decoration:none;padding:6px 12px;font-size:12px">Dashboard</a>
+        <button class="btn" onclick="logoutFromHome()" style="padding:6px 12px;font-size:12px;background:#ff6b6b">Logout</button>
+      </div>
+      <div id="authButtons" style="display:flex;gap:8px">
+        <a href="login.html" class="btn" style="text-decoration:none">Login</a>
+        <a href="signup.html" class="btn" style="text-decoration:none;background:#fff;color:var(--green);border:1px solid #d7e8d3">Sign Up</a>
+      </div>
     </div>
   </div>
 </header>
@@ -190,12 +320,11 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
             <div id="detailWhy"></div>
           </div>
 
-          <div class="store-info">
+           <div class="store-info">
             <h4>🏬 Store Information</h4>
-            <p><b>Address:</b> KSP Gounder Street, Opposite to KLM Mall, Main Road JNTU, Hyderabad, 500012</p>
             <p><b>Call Us:</b> 987654321</p>
-            <p><b>Email:</b> <a href="mailto:abc123@gmail.com">abc123@gmail.com</a></p>
-            <p><b>Customer Support:</b> <a href="mailto:organicsnature@organics.com">organicsnature@organics.com</a></p>
+            <p><b>Email:</b> <a href="mailto:biofactor.123@gmail.com">biofactor.123@gmail.com</a></p>
+            <p><b>Customer Support:</b> <a href="mailto:biofactor.123@organics.com">bio@organics.com</a></p>
           </div>
 
           <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
@@ -221,10 +350,13 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
 
 <footer class="site-footer" id="about">
   <div style="max-width:900px;margin:0 auto">
-    <p><strong>Organic Nature</strong> — KSP Gounder Street, Opposite to KLM Mall, Main Road JNTU, Hyderabad, 500012</p>
-    <p>Call: 987654321 • Email: <a href="mailto:abc123@gmail.com">abc123@gmail.com</a> • Support: <a href="mailto:organicsnature@organics.com">organicsnature@organics.com</a></p>
-    <p>© 2025 Organic Nature</p>
+    <p><strong>BIOFACTOR</strong> — Kukatpally, Hyderabad, 500012</p>
+    <p>Call: 987654321 • Email: <a href="mailto:biofactor.123@gmail.com">biofactor.123@gmail.com</a> • Support: <a href="mailto:biofactor.123@organics.com">bio@organics.com</a></p>
+    <p>© 2025 BIOFACTOR</p>
   </div>
+
+  <!-- aboutProducts will be populated when user clicks About -->
+  <div id="aboutProducts" style="max-width:900px;margin:14px auto 24px;padding:12px"></div>
 </footer>
 
 <!-- Bottom nav -->
@@ -244,15 +376,17 @@ function rotateCarousel(){ slides.forEach(s=>s.classList.remove('active')); slid
 setInterval(rotateCarousel,3500);
 
 /* ---------- product data (with variants/weights) ---------- */
+/* ---------- product data (with variants/weights) ---------- */
 const PRODUCTS = [
-  {id:1,name:'BSL4 Vermicompost',price:349,category:'fertilizer',img:'https://images.unsplash.com/photo-1524594154908-edd4634d0485?auto=format&fit=crop&w=800&q=80',desc:'Premium vermicompost rich in organic matter - ideal for vegetables, flowers and potted plants. Use for soil enrichment and healthier yields.',why:['Enhances soil structure and increases organic carbon.','Boosts plant growth with slow-release nutrients.','Improves crop resistance to drought and stress.','100% natural and eco-friendly.'],variants:[{weight:'50 gm',price:200},{weight:'250 gm',price:349},{weight:'1 kg',price:1299}]},
-  {id:2,name:'CANMAG Calcium-Magnesium Mix',price:199,category:'bio',img:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=80',desc:'Calcium and magnesium supplement to prevent blossom end rot and improve cell strength in crops.',why:['Rich in Calcium & Magnesium for strong root development.','Improves nutrient uptake efficiency.','Reduces blossom-end rot & mineral deficiencies.','Ideal for fruits & vegetables.'],variants:[{weight:'50 gm',price:120},{weight:'500 gm',price:199},{weight:'1 kg',price:349}]},
-  {id:3,name:'BELOM Neem Shield',price:390,category:'pesticide',img:'https://images.unsplash.com/photo-1492496913980-501348b61469?auto=format&fit=crop&w=800&q=80',desc:'Organic neem-based pest control for safe and effective protection against common pests.',why:['Effective organic pest control without harming crops.','Safe alternative to chemical pesticides.','Helps prevent fungal and bacterial infections.','Leaves no harmful residue.'],variants:[{weight:'100 ml',price:220},{weight:'250 ml',price:390}]},
-  {id:4,name:'POSHAK Panchagavya',price:299,category:'fertilizer',img:'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=800&q=80',desc:'Traditional Panchagavya formulation to stimulate microbial activity and plant vigor.',why:['Balanced nutrients and microbe stimulation.','Boosts flowering and fruit formation.','Improves soil fertility and microbial activity.','Suitable for organic farming.'],variants:[{weight:'250 ml',price:149},{weight:'1 L',price:299}]},
-  {id:5,name:'NUTRI 6 Multi-nutrient',price:149,category:'fertilizer',img:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=80',desc:'Economical multi-nutrient mix providing six essential elements for healthy growth.',why:['Cost-effective formula with six essential nutrients.','Enhances chlorophyll production for greener leaves.','Accelerates growth in early crop stages.','Suitable for small and large-scale farming.'],variants:[{weight:'50 gm',price:80},{weight:'250 gm',price:149}]},
-  {id:6,name:'VERNIX Soil Enhancer',price:249,category:'bio',img:'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=800&q=80',desc:'Bio-organic enhancer to restore soil microbial life and improve nutrient cycling.',why:['Improves beneficial soil microbial life.','Restores degraded soil naturally.','Enhances nutrient breakdown and absorption.','Increases long-term soil fertility.'],variants:[{weight:'250 gm',price:249},{weight:'1 kg',price:849}]},
-  {id:7,name:'HIGH K AND KING K',price:169,category:'bio',img:'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=800&q=80',desc:'High potassium supplement to improve fruiting, sweetness and stress tolerance.',why:['High Potassium for fruit enlargement & sweetness.','Improves flowering and reduces fruit drop.','Strengthens plant immunity & stress tolerance.','Ideal for banana, mango & flowering crops.'],variants:[{weight:'100 gm',price:90},{weight:'500 gm',price:169}]}
+  {id:1,name:'BSL4',price:349,category:'fertilizer',img:'pics/bsl4.jpg',desc:'Premium vermicompost rich in organic matter - ideal for vegetables, flowers and potted plants. Use for soil enrichment and healthier yields.',why:['Enhances soil structure and increases organic carbon.','Boosts plant growth with slow-release nutrients.','Improves crop resistance to drought and stress.','100% natural and eco-friendly.'],variants:[{weight:'50 gm',price:200},{weight:'250 gm',price:349},{weight:'1 kg',price:1299}]},
+  {id:2,name:'CANMAG Calcium-Magnesium Mix',price:199,category:'bio',img:'pics/canmag.jpg',desc:'Calcium and magnesium supplement to prevent blossom end rot and improve cell strength in crops.',why:['Rich in Calcium & Magnesium for strong root development.','Improves nutrient uptake efficiency.','Reduces blossom-end rot & mineral deficiencies.','Ideal for fruits & vegetables.'],variants:[{weight:'50 gm',price:120},{weight:'500 gm',price:199},{weight:'1 kg',price:349}]},
+  {id:3,name:'BELOM Neem Shield',price:390,category:'pesticide',img:'pics/belom.jpg',desc:'Organic neem-based pest control for safe and effective protection against common pests.',why:['Effective organic pest control without harming crops.','Safe alternative to chemical pesticides.','Helps prevent fungal and bacterial infections.','Leaves no harmful residue.'],variants:[{weight:'100 ml',price:220},{weight:'250 ml',price:390}]},
+  {id:4,name:'POSHAK Panchagavya',price:299,category:'fertilizer',img:'pics/poshak.jpg',desc:'Traditional Panchagavya formulation to stimulate microbial activity and plant vigor.',why:['Balanced nutrients and microbe stimulation.','Boosts flowering and fruit formation.','Improves soil fertility and microbial activity.','Suitable for organic farming.'],variants:[{weight:'250 ml',price:149},{weight:'1 L',price:299}]},
+  {id:5,name:'NUTRI 6',price:149,category:'fertilizer',img:'pics/nutri6.jpg',desc:'Economical multi-nutrient mix providing six essential elements for healthy growth.',why:['Cost-effective formula with six essential nutrients.','Enhances chlorophyll production for greener leaves.','Accelerates growth in early crop stages.','Suitable for small and large-scale farming.'],variants:[{weight:'50 gm',price:80},{weight:'250 gm',price:149}]},
+  {id:6,name:'VERNIX Soil Enhancer',price:249,category:'bio',img:'pics/vernix.jpg',desc:'Bio-organic enhancer to restore soil microbial life and improve nutrient cycling.',why:['Improves beneficial soil microbial life.','Restores degraded soil naturally.','Enhances nutrient breakdown and absorption.','Increases long-term soil fertility.'],variants:[{weight:'250 gm',price:249},{weight:'1 kg',price:849}]},
+  {id:7,name:'HIGH K AND KING K',price:169,category:'bio',img:'pics/highk.jpg',desc:'High potassium supplement to improve fruiting, sweetness and stress tolerance.',why:['High Potassium for fruit enlargement & sweetness.','Improves flowering and reduces fruit drop.','Strengthens plant immunity & stress tolerance.','Ideal for banana, mango & flowering crops.'],variants:[{weight:'100 gm',price:90},{weight:'500 gm',price:169}]}
 ];
+
 
 let productsState = [...PRODUCTS];
 let cart = JSON.parse(localStorage.getItem('cart_v2')||'[]');
@@ -263,7 +397,7 @@ function renderProducts(list){
   list.forEach(p=>{
     const div = document.createElement('div'); div.className='card';
     div.innerHTML = `
-      <img src="${p.img}" alt="${p.name}" onclick="showDetails(${p.id})">
+      <img src="${p.img}" alt="${p.name}" onclick="showDetails(${p.id})" onerror="this.onerror=null;this.src='https://via.placeholder.com/600x400?text=No+Image';console.error('Image not found:', '${p.img}');">
       <h4>${p.name}</h4>
       <div class="price">₹${p.price}</div>
       <div class="small">Category: ${p.category}</div>
@@ -400,6 +534,78 @@ document.getElementById('searchBox').addEventListener('keydown', function(e){ if
 document.addEventListener('keydown', function(e){
   if(e.key==='Escape'){ document.getElementById('detailSection').style.display='none'; }
 });
+
+async function checkUserAuth(){
+    const { data: { user } } = await supabase.auth.getUser();
+    if(user){
+        document.getElementById('authButtons').style.display = 'none';
+        document.getElementById('userInfoDisplay').style.display = 'flex';
+        document.getElementById('userNameDisplay').innerText = user.email.split('@')[0];
+    }
+}
+
+async function logoutFromHome(){
+    await supabase.auth.signOut();
+    localStorage.removeItem('user');
+    window.location.reload();
+}
+
+/* ---------- ABOUT: populate products info on About click ---------- */
+function showAboutProducts(evt){
+  if(evt && typeof evt.preventDefault === 'function') evt.preventDefault();
+  const aboutEl = document.getElementById('about');
+  const container = document.getElementById('aboutProducts');
+  if(!container) return;
+
+  // Header summary
+  const header = `
+    <h3 style="margin:6px 0 8px;color:var(--green)">About our Products</h3>
+    <p class="small">BIOFACTOR offers ${PRODUCTS.length} organic products designed for soil health and sustainable farming. Below is a brief overview of each product:</p>
+  `;
+
+  // Build concise product summaries
+  const listHtml = PRODUCTS.map(p => {
+    const short = (p.desc && p.desc.length>120) ? p.desc.slice(0,120).trim() + '…' : p.desc;
+    return `
+      <div style="text-align:left;padding:10px 0;border-top:1px solid #eee;display:flex;gap:12px;align-items:flex-start">
+        <img src="${p.img}" alt="${p.name}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;" onerror="this.onerror=null;this.src='https://via.placeholder.com/160x120?text=No+Image'">
+        <div style="flex:1">
+          <strong style="display:block">${p.name} — <span style="color:var(--green)">₹${p.price}</span></strong>
+          <div class="small" style="margin-top:6px">${short}</div>
+          <div class="small" style="margin-top:6px;color:#666">Category: ${p.category} • Variants: ${(p.variants||[]).map(v=>v.weight).join(', ') || 'Standard'}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = header + listHtml;
+
+  // Scroll footer into view
+  aboutEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+/* ---------- verify local pics and fallback ---------- */
+async function verifyImages(){
+  const fallback = 'https://via.placeholder.com/600x400?text=No+Image';
+  for(let p of PRODUCTS){
+    if(!p.img) { p.img = fallback; continue; }
+    // Only check local 'pics/' paths to avoid CORS delays for external URLs
+    if(p.img.startsWith('pics/')){
+      try{
+        const res = await fetch(p.img, { method: 'HEAD' });
+        if(!res.ok){
+          console.error('Missing image file for product', p.id, p.img);
+          p.img = fallback;
+        }
+      }catch(e){
+        console.error('Error verifying image', p.img, e);
+        p.img = fallback;
+      }
+    }
+  }
+}
+
+// call verify before first render
+(async ()=>{ await verifyImages(); renderProducts(PRODUCTS); updateCartUI(); })();
 </script>
 </body>
 </html>

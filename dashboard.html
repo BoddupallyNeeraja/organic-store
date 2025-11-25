@@ -1,59 +1,140 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Dashboard - Organic Nature</title>
-
+    <title>Dashboard - BIOFACTOR</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+    <script src="supabase.js"></script>
     <style>
-        body{font-family:Arial;background:#f4f8f2;padding:30px;}
-        .container{max-width:500px;margin:auto;background:white;padding:20px;
-        border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.08);}
-        h2{color:#6ab04c;}
-        button{background:#6ab04c;color:white;padding:10px 16px;border:none;
-        border-radius:8px;margin-top:20px;cursor:pointer;}
+        body{font-family:Inter,Arial;background:#f4f8f2;padding:20px;margin:0}
+        .container{max-width:600px;margin:auto;background:white;padding:30px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+        h2{color:#6ab04c;margin:0 0 20px 0}
+        .profile-section{background:#f0ffe8;padding:20px;border-radius:10px;margin:20px 0;border-left:5px solid #6ab04c}
+        .info-row{display:flex;justify-content:space-between;margin:12px 0;padding:10px;background:white;border-radius:8px}
+        .label{font-weight:600;color:#2d472c}
+        .value{color:#555}
+        .btn{background:#6ab04c;color:white;padding:12px 20px;border:none;border-radius:8px;cursor:pointer;font-weight:600;margin:8px 0;width:100%;transition:background 0.3s}
+        .btn:hover{background:#4d8f37}
+        .btn-secondary{background:#fff;color:#6ab04c;border:2px solid #6ab04c}
+        .btn-secondary:hover{background:#f0ffe8}
+        .orders-section{margin-top:30px}
+        .order-card{background:#f9f9f9;padding:15px;border-radius:8px;margin:10px 0;border-left:4px solid #6ab04c}
+        .loading{text-align:center;color:#6ab04c;font-weight:600;margin:20px}
+        .error{color:#d32f2f;background:#ffebee;padding:12px;border-radius:8px;margin:10px 0}
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Welcome, <span id="userName"></span></h2>
-    <p><strong>Email:</strong> <span id="userEmail"></span></p>
-    <button onclick="logout()">Logout</button>
+    <h2>👤 My Dashboard</h2>
+    
+    <div class="loading" id="loadingMsg">Loading profile...</div>
+    
+    <div id="profileContent" style="display:none">
+        <div class="profile-section">
+            <h3 style="margin-top:0;color:#2d472c">Profile Information</h3>
+            <div class="info-row">
+                <span class="label">Name:</span>
+                <span class="value" id="userName">-</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Email:</span>
+                <span class="value" id="userEmail">-</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Member Since:</span>
+                <span class="value" id="userCreated">-</span>
+            </div>
+        </div>
+
+        <div class="orders-section">
+            <h3 style="color:#2d472c">📦 Your Orders</h3>
+            <div id="ordersList">
+                <p style="color:#999;text-align:center">No orders yet</p>
+            </div>
+        </div>
+
+        <button class="btn" onclick="goHome()">← Back to Shop</button>
+        <button class="btn btn-secondary" onclick="logoutUser()">Logout</button>
+    </div>
+
+    <div id="errorMsg" class="error" style="display:none"></div>
 </div>
 
 <script>
-const supabase = supabase.createClient(
-    "https://lgwjgdnmnaesimezfazu.supabase.co",
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxnd2pnZG5tbmFlc2ltZXpmYXp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTUyMjMsImV4cCI6MjA3OTI5MTIyM30.q53rXc6EyJ4cryZ2Ll1itYur4vNbeR_KleBZGU49MUw"
-);
+async function loadUserProfile(){
+    try {
+        const { data: { user } } = await supabase.auth.getUser();
+        
+        if(!user){
+            window.location.href = "login.html";
+            return;
+        }
 
-loadUser();
+        // Get profile from database
+        const { data: profile, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', user.id)
+            .single();
 
-async function loadUser(){
-    const { data: { user } } = await supabase.auth.getUser();
-    
-    if(!user){
-        window.location.href = "login.html";
+        if(error && error.code !== 'PGRST116'){
+            throw error;
+        }
+
+        document.getElementById('userName').innerText = profile?.full_name || user.email;
+        document.getElementById('userEmail').innerText = user.email;
+        
+        if(profile?.created_at){
+            const date = new Date(profile.created_at).toLocaleDateString();
+            document.getElementById('userCreated').innerText = date;
+        }
+
+        // Load orders (if you have an orders table)
+        const { data: orders } = await supabase
+            .from('orders')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false });
+
+        const ordersList = document.getElementById('ordersList');
+        if(orders && orders.length > 0){
+            ordersList.innerHTML = orders.map(o => `
+                <div class="order-card">
+                    <strong>Order #${o.id.slice(0, 8)}</strong>
+                    <div style="font-size:13px;color:#666;margin-top:6px">
+                        Total: ₹${o.total || 0}
+                        <br>Date: ${new Date(o.created_at).toLocaleDateString()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('loadingMsg').style.display = 'none';
+        document.getElementById('profileContent').style.display = 'block';
+
+    } catch(err){
+        console.error("Error loading profile:", err);
+        document.getElementById('errorMsg').innerText = "Error loading profile: " + err.message;
+        document.getElementById('errorMsg').style.display = 'block';
+    }
+}
+
+async function logoutUser(){
+    const { error } = await supabase.auth.signOut();
+    if(error){
+        alert("Logout failed: " + error.message);
         return;
     }
-
-    // Get detailed profile
-    const { data: profile } = await supabase
-        .from("notes")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-
-    document.getElementById("userName").innerText = profile.name;
-    document.getElementById("userEmail").innerText = profile.email;
-}
-
-async function logout(){
-    await supabase.auth.signOut();
-    alert("Logged out!");
+    localStorage.removeItem('user');
     window.location.href = "login.html";
 }
+
+function goHome(){
+    window.location.href = "index.html";
+}
+
+// Load on page load
+window.addEventListener('load', loadUserProfile);
 </script>
 
 </body>
