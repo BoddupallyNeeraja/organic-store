@@ -39,6 +39,7 @@ header.site-header{display:flex;align-items:center;gap:12px;padding:12px 16px;ba
 .cart-count{background:var(--green);color:white;border-radius:50%;padding:2px 8px;font-weight:700;font-size:12px}
 .user-display{padding:6px 10px;border-radius:8px;background:#f0fff0;color:var(--dark);font-weight:700;font-size:13px}
 
+
 /* Layout */
 .container{display:grid;grid-template-columns:260px 1fr;gap:20px;padding:20px}
 .filters{background:white;padding:16px;border-radius:10px;height:fit-content}
@@ -216,7 +217,7 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
 <div class="carousel-container" id="top">
   <div class="carousel-slide active"><img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1600&q=80" alt="organic farmland"></div>
   <div class="carousel-slide"><img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1600&q=80" alt="green crops"></div>
-  <div class="carousel-slide"><img src="https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=1600&q=80" alt="compost"></div>
+  
 </div>
 
 <header class="site-header" role="banner">
@@ -257,6 +258,7 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
       <option value="alpha">A–Z</option>
     </select>
     <button class="cart-btn" onclick="toggleCart()" aria-haspopup="true" aria-expanded="false">🛒 Cart <span id="cart-count" class="cart-count">0</span></button>
+    <button class="cart-btn" onclick="toggleWishlist()" aria-haspopup="true" aria-expanded="false">❤️ Wishlist <span id="wishlist-count" class="wishlist-count">0</span></button>
     <div style="display:flex;gap:8px;align-items:center">
       <div id="userInfoDisplay" style="display:none;gap:8px;align-items:center">
         <span class="user-display" id="userNameDisplay"></span>
@@ -283,9 +285,12 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
     </div>
     <hr>
     <div class="small">Categories</div>
-    <label><input type="checkbox" value="fertilizer" onchange="applyFilters()"> Fertilizer</label><br>
-    <label><input type="checkbox" value="pesticide" onchange="applyFilters()"> Pest Control</label><br>
-    <label><input type="checkbox" value="bio" onchange="applyFilters()"> Bio Fertilizer</label>
+    <label><input type="checkbox" value="biofertilizer" onchange="applyFilters()"> Biofertilizer</label><br>
+    <label><input type="checkbox" value="organic" onchange="applyFilters()"> Organic</label><br>
+    <label><input type="checkbox" value="chemical" onchange="applyFilters()"> Chemical</label><br>
+    <label><input type="checkbox" value="watersoluble" onchange="applyFilters()"> Water Soluble</label><br>
+    <label><input type="checkbox" value="special" onchange="applyFilters()"> Special</label><br>
+    <label><input type="checkbox" value="cib" onchange="applyFilters()"> CIB</label>
   </aside>
 
   <main>
@@ -344,7 +349,7 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
   <ul id="cart-items"></ul>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
     <strong>Total: ₹<span id="cart-total">0</span></strong>
-    <button class="btn" onclick="checkout()">Checkout</button>
+    <button class="btn" onclick="checkout()" style="padding:6px 10px;font-size:12px">Checkout</button>
   </div>
 </div>
 
@@ -369,6 +374,57 @@ footer.site-footer{padding:20px;text-align:center;background:#ffffff;color:#555;
 </div>
 
 <script>
+  // Initialize Supabase
+  const SUPABASE_URL = 'https://lgwjgdnmnaesimezfazu.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxnd2pnZG5tbmFlc2ltZXpmYXp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTUyMjMsImV4cCI6MjA3OTI5MTIyM30.q53rXc6EyJ4cryZ2Ll1itYur4vNbeR_KleBZGU49MUw';
+  
+  // FIX: Use window.supabase instead of just supabase
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  console.log('✅ Supabase initialized:', !!supabase);
+
+  async function signInWithEmail(email, password){
+    try{
+      if(!supabase) throw new Error('Supabase client not initialized');
+      console.log('Attempting signInWithPassword', { email });
+      const res = await supabase.auth.signInWithPassword({ email, password });
+      // log full response
+      console.log('supabase.signInWithPassword response:', res);
+      // v2 response: { data, error }
+      if(res.error){
+        console.error('Supabase auth error object:', res.error);
+        alert('Login failed: ' + (res.error.message || JSON.stringify(res.error)));
+        return null;
+      }
+      if(res.data && res.data.user){
+        console.log('Login success for', res.data.user.email);
+        localStorage.setItem('user', JSON.stringify(res.data.user));
+        // update UI
+        if(typeof checkUserAuth === 'function') checkUserAuth();
+        return res.data;
+      }
+      console.warn('No user in response, full response:', res);
+      alert('Login failed — unexpected response from auth. Check console/network.');
+      return null;
+    }catch(err){
+      console.error('Exception during sign-in:', err);
+      alert('Unexpected error during login — check console and network tab.');
+      return null;
+    }
+  }
+
+  // Listen for auth state changes (helps debugging persistent session issues)
+  if(supabase && supabase.auth && typeof supabase.auth.onAuthStateChange === 'function'){
+    supabase.auth.onAuthStateChange((event, session) => {
+      console.log('onAuthStateChange:', event, session);
+      if(event === 'SIGNED_IN' && session?.user){
+        document.getElementById('authButtons')?.style?.setProperty('display','none');
+        document.getElementById('userInfoDisplay')?.style?.setProperty('display','flex');
+        document.getElementById('userNameDisplay').innerText = session.user.email.split('@')[0];
+      }
+    });
+  }
+</script>
+<script>
 /* ---------- carousel ---------- */
 let slides = document.querySelectorAll('.carousel-slide');
 let carouselIndex = 0;
@@ -378,13 +434,74 @@ setInterval(rotateCarousel,3500);
 /* ---------- product data (with variants/weights) ---------- */
 /* ---------- product data (with variants/weights) ---------- */
 const PRODUCTS = [
-  {id:1,name:'BSL4',price:349,category:'fertilizer',img:'pics/bsl4.jpg',desc:'Premium vermicompost rich in organic matter - ideal for vegetables, flowers and potted plants. Use for soil enrichment and healthier yields.',why:['Enhances soil structure and increases organic carbon.','Boosts plant growth with slow-release nutrients.','Improves crop resistance to drought and stress.','100% natural and eco-friendly.'],variants:[{weight:'50 gm',price:200},{weight:'250 gm',price:349},{weight:'1 kg',price:1299}]},
-  {id:2,name:'CANMAG Calcium-Magnesium Mix',price:199,category:'bio',img:'pics/canmag.jpg',desc:'Calcium and magnesium supplement to prevent blossom end rot and improve cell strength in crops.',why:['Rich in Calcium & Magnesium for strong root development.','Improves nutrient uptake efficiency.','Reduces blossom-end rot & mineral deficiencies.','Ideal for fruits & vegetables.'],variants:[{weight:'50 gm',price:120},{weight:'500 gm',price:199},{weight:'1 kg',price:349}]},
-  {id:3,name:'BELOM Neem Shield',price:390,category:'pesticide',img:'pics/belom.jpg',desc:'Organic neem-based pest control for safe and effective protection against common pests.',why:['Effective organic pest control without harming crops.','Safe alternative to chemical pesticides.','Helps prevent fungal and bacterial infections.','Leaves no harmful residue.'],variants:[{weight:'100 ml',price:220},{weight:'250 ml',price:390}]},
-  {id:4,name:'POSHAK Panchagavya',price:299,category:'fertilizer',img:'pics/poshak.jpg',desc:'Traditional Panchagavya formulation to stimulate microbial activity and plant vigor.',why:['Balanced nutrients and microbe stimulation.','Boosts flowering and fruit formation.','Improves soil fertility and microbial activity.','Suitable for organic farming.'],variants:[{weight:'250 ml',price:149},{weight:'1 L',price:299}]},
-  {id:5,name:'NUTRI 6',price:149,category:'fertilizer',img:'pics/nutri6.jpg',desc:'Economical multi-nutrient mix providing six essential elements for healthy growth.',why:['Cost-effective formula with six essential nutrients.','Enhances chlorophyll production for greener leaves.','Accelerates growth in early crop stages.','Suitable for small and large-scale farming.'],variants:[{weight:'50 gm',price:80},{weight:'250 gm',price:149}]},
-  {id:6,name:'VERNIX Soil Enhancer',price:249,category:'bio',img:'pics/vernix.jpg',desc:'Bio-organic enhancer to restore soil microbial life and improve nutrient cycling.',why:['Improves beneficial soil microbial life.','Restores degraded soil naturally.','Enhances nutrient breakdown and absorption.','Increases long-term soil fertility.'],variants:[{weight:'250 gm',price:249},{weight:'1 kg',price:849}]},
-  {id:7,name:'HIGH K AND KING K',price:169,category:'bio',img:'pics/highk.jpg',desc:'High potassium supplement to improve fruiting, sweetness and stress tolerance.',why:['High Potassium for fruit enlargement & sweetness.','Improves flowering and reduces fruit drop.','Strengthens plant immunity & stress tolerance.','Ideal for banana, mango & flowering crops.'],variants:[{weight:'100 gm',price:90},{weight:'500 gm',price:169}]}
+  // BIOFERTILIZERS
+  {id:1,name:'AADHAARGOLD',price:299,category:'biofertilizer',img:'pics/aadhaargold.jpg',desc:'Premium biofertilizer for enhanced soil microbial activity and improved nutrient cycling.',why:['Boosts soil microbes and nutrient availability.','Improves root development and plant vigor.','Enhances crop yield by 15-20%.','100% organic and sustainable.'],variants:[{weight:'250 gm',price:199},{weight:'1 kg',price:299}]},
+  {id:2,name:'BIOTRIPLE ACTION PROGRAMME',price:449,category:'biofertilizer',img:'pics/biotriple.jpg',desc:'Triple-action bio-formulation for nitrogen fixation, phosphate solubilization, and potassium mobilization.',why:['Three beneficial microbes in one product.','Fixes atmospheric nitrogen naturally.','Solubilizes locked phosphate in soil.','Mobilizes potassium for plant uptake.'],variants:[{weight:'500 gm',price:299},{weight:'1 kg',price:449}]},
+  {id:3,name:'BIO DOUBLE ACTION PROGRAM',price:399,category:'biofertilizer',img:'pics/biodoubleaction.jpg',desc:'Dual-action biofertilizer combining nitrogen fixation and phosphate solubilization.',why:['Two complementary beneficial microbes.','Improves nitrogen availability naturally.','Enhances phosphorus uptake efficiency.','Reduces chemical fertilizer dependency.'],variants:[{weight:'500 gm',price:249},{weight:'1 kg',price:399}]},
+  {id:4,name:'BIO POTASH',price:349,category:'biofertilizer',img:'pics/biopotash.jpg',desc:'Potassium-mobilizing biofertilizer to unlock soil potassium for better fruiting and stress tolerance.',why:['Mobilizes fixed potassium in soil.','Improves fruit size and sweetness.','Enhances drought and disease resistance.','Ideal for fruit crops.'],variants:[{weight:'500 gm',price:249},{weight:'1 kg',price:349}]},
+  {id:5,name:'G-VAM | G-VAM -PSF',price:399,category:'biofertilizer',img:'pics/gvam.jpg',desc:'Arbuscular mycorrhizal fungi (AMF) formulation for enhanced nutrient uptake and drought tolerance.',why:['Increases nutrient absorption efficiency.','Improves water retention in soil.','Enhances plant stress tolerance.','Boosts overall plant immunity.'],variants:[{weight:'250 gm',price:249},{weight:'1 kg',price:399}]},
+  {id:6,name:'IINM CHAKRA',price:449,category:'biofertilizer',img:'pics/iinmchakra.jpg',desc:'Advanced integrated nutrient management formulation combining multiple beneficial microbes.',why:['Complete nutrient management solution.','Improves soil health holistically.','Reduces fertilizer costs significantly.','Suitable for all crop types.'],variants:[{weight:'500 gm',price:299},{weight:'1 kg',price:449}]},
+  {id:7,name:'N.FACTOR',price:279,category:'biofertilizer',img:'pics/nfactor.jpg',desc:'Nitrogen-fixing biofertilizer to replace 50% of chemical nitrogen application.',why:['Fixes atmospheric nitrogen efficiently.','Reduces nitrogen fertilizer cost by 50%.','Improves nitrogen use efficiency.','Eco-friendly nitrogen source.'],variants:[{weight:'250 gm',price:149},{weight:'1 kg',price:279}]},
+  {id:8,name:'P.FACTOR',price:289,category:'biofertilizer',img:'pics/pfactor.jpg',desc:'Phosphate-solubilizing biofertilizer for improved phosphorus availability in soil.',why:['Solubilizes fixed phosphate in soil.','Improves phosphorus uptake by 40%.','Reduces phosphate fertilizer requirement.','Enhances root and flower development.'],variants:[{weight:'250 gm',price:159},{weight:'1 kg',price:289}]},
+  {id:9,name:'K.FACTOR',price:289,category:'biofertilizer',img:'pics/kfactor.jpg',desc:'Potassium-mobilizing biofertilizer for enhanced potassium availability.',why:['Mobilizes soil potassium naturally.','Improves fruit quality and sweetness.','Enhances plant stress tolerance.','Boosts immunity and disease resistance.'],variants:[{weight:'250 gm',price:159},{weight:'1 kg',price:289}]},
+  {id:10,name:'ZN.FACTOR',price:299,category:'biofertilizer',img:'pics/znfactor.jpg',desc:'Zinc-solubilizing biofertilizer for correcting zinc deficiency in crops.',why:['Solubilizes zinc in soil.','Corrects zinc deficiency symptoms.','Improves grain quality and yield.','Prevents premature crop maturity.'],variants:[{weight:'250 gm',price:199},{weight:'1 kg',price:299}]},
+  {id:11,name:'PROCEED',price:349,category:'biofertilizer',img:'pics/proceed.jpg',desc:'Comprehensive biofertilizer consortium for complete nutrient management.',why:['Multiple beneficial microbes.','Complete NPK nutrient solution.','Improves soil health and structure.','Reduces overall fertilizer costs.'],variants:[{weight:'500 gm',price:249},{weight:'1 kg',price:349}]},
+  {id:12,name:'PRITHVI',price:379,category:'biofertilizer',img:'pics/prithvi.jpg',desc:'Premium soil rejuvenation biofertilizer for degraded and saline soils.',why:['Restores degraded soil naturally.','Manages soil salinity effectively.','Improves soil structure and water retention.','Increases microbial diversity.'],variants:[{weight:'500 gm',price:249},{weight:'1 kg',price:379}]},
+
+  // ORGANIC FERTILIZERS
+  {id:13,name:'BELOMSERIES',price:349,category:'organic',img:'pics/belom.jpg',desc:'Premium organic fertilizer series derived from neem and other natural sources.',why:['100% organic and chemical-free.','Rich in organic matter and micronutrients.','Improves soil structure naturally.','Enhances microbial activity in soil.'],variants:[{weight:'500 gm',price:249},{weight:'1 kg',price:349}]},
+  {id:14,name:'SUMCA',price:299,category:'organic',img:'pics/sumca.jpg',desc:'Seaweed-based organic nutrient supplement with trace elements.',why:['Rich in trace elements and amino acids.','Enhances plant immunity.','Improves flowering and fruiting.','Safe for organic farming.'],variants:[{weight:'250 ml',price:199},{weight:'1 L',price:299}]},
+  {id:15,name:'PROMOTE',price:329,category:'organic',img:'pics/promote.jpg',desc:'Organic growth promoter derived from plant extracts and natural compounds.',why:['Stimulates plant growth naturally.','Improves seed germination rate.','Enhances flowering and fruiting.','Suitable for all crops.'],variants:[{weight:'250 ml',price:199},{weight:'1 L',price:329}]},
+  {id:16,name:'POSHAK LEVELS',price:299,category:'organic',img:'pics/poshak.jpg',desc:'Traditional Panchagavya formulation to stimulate microbial activity and plant vigor.',why:['Balanced nutrients and microbe stimulation.','Boosts flowering and fruit formation.','Improves soil fertility and microbial activity.','Suitable for organic farming.'],variants:[{weight:'250 ml',price:149},{weight:'1 L',price:299}]},
+
+  // CHEMICAL FERTILIZERS
+  {id:17,name:'HIGH-K',price:169,category:'chemical',img:'pics/highk.jpg',desc:'High potassium supplement for fruit enlargement and improved sweetness.',why:['High potassium for better fruiting.','Improves fruit size and flavor.','Enhances flowering and fruit set.','Ideal for all fruit crops.'],variants:[{weight:'100 gm',price:90},{weight:'500 gm',price:169}]},
+  {id:18,name:'KING-K',price:179,category:'chemical',img:'pics/kingk.jpg',desc:'Premium potassium fertilizer for maximum yield in fruit crops.',why:['Optimizes potassium nutrition.','Improves crop yield by 20%.','Enhances fruit quality significantly.','Cost-effective for large holdings.'],variants:[{weight:'100 gm',price:99},{weight:'500 gm',price:179}]},
+  {id:19,name:'ZINCUM',price:149,category:'chemical',img:'pics/zincum.jpg',desc:'Zinc micronutrient supplement for correcting zinc deficiency.',why:['Corrects zinc deficiency.','Improves grain and pod quality.','Prevents premature crop maturity.','Enhances overall plant health.'],variants:[{weight:'50 gm',price:89},{weight:'250 gm',price:149}]},
+  {id:20,name:'CAMBO',price:189,category:'chemical',img:'pics/cambo.jpg',desc:'Calcium and magnesium complex for cell wall strengthening.',why:['Strengthens cell walls.','Prevents blossom-end rot.','Improves nutrient uptake.','Ideal for solanaceous crops.'],variants:[{weight:'100 gm',price:109},{weight:'500 gm',price:189}]},
+  {id:21,name:'FERRON',price:159,category:'chemical',img:'pics/ferron.jpg',desc:'Iron micronutrient supplement for chlorophyll synthesis.',why:['Corrects iron chlorosis.','Improves leaf greenness.','Enhances photosynthesis.','Boosts overall plant vigor.'],variants:[{weight:'50 gm',price:89},{weight:'250 gm',price:159}]},
+  {id:22,name:'MAGNIS',price:169,category:'chemical',img:'pics/magnis.jpg',desc:'Magnesium supplement for photosynthesis and chlorophyll production.',why:['Central component of chlorophyll.','Improves photosynthesis efficiency.','Enhances plant growth rate.','Prevents yellowing of leaves.'],variants:[{weight:'50 gm',price:99},{weight:'250 gm',price:169}]},
+  {id:23,name:'TRUMIN',price:179,category:'chemical',img:'pics/trumin.jpg',desc:'Boron micronutrient for flower and fruit development.',why:['Essential for flower formation.','Improves fruit set and size.','Prevents flower drop.','Ideal for fruiting crops.'],variants:[{weight:'50 gm',price:99},{weight:'250 gm',price:179}]},
+  {id:24,name:'COPSE',price:199,category:'chemical',img:'pics/copse.jpg',desc:'Copper micronutrient for disease resistance and plant immunity.',why:['Improves disease resistance.','Enhances plant immunity.','Prevents fungal infections.','Boosts overall plant health.'],variants:[{weight:'50 gm',price:119},{weight:'250 gm',price:199}]},
+  {id:25,name:'BSL4',price:349,category:'chemical',img:'pics/bsl4.jpg',desc:'Premium vermicompost rich in organic matter.',why:['Enhances soil structure.','Boosts plant growth.','Improves drought resistance.','100% natural.'],variants:[{weight:'50 gm',price:200},{weight:'250 gm',price:349},{weight:'1 kg',price:1299}]},
+
+  // WATERSOLUBLE FERTILIZERS
+  {id:26,name:'FLOWMIN-MKP-00:52:34',price:449,category:'watersoluble',img:'pics/flowmin.jpg',desc:'High phosphorus, high potassium water-soluble fertilizer for fruiting stages.',why:['Enhances flowering and fruiting.','Improves fruit quality.','Rapid nutrient availability.','Suitable for drip irrigation.'],variants:[{weight:'500 gm',price:299},{weight:'1 kg',price:449}]},
+  {id:27,name:'FLOWMIN-12:61:00',price:429,category:'watersoluble',img:'pics/flowmin2.jpg',desc:'High phosphorus water-soluble fertilizer for root and flower development.',why:['Promotes root development.','Enhances flower formation.','Fast nutrient availability.','Ideal for seedling stage.'],variants:[{weight:'500 gm',price:279},{weight:'1 kg',price:429}]},
+  {id:28,name:'FLOWMIN-13:00:45',price:459,category:'watersoluble',img:'pics/flowmin3.jpg',desc:'High potassium water-soluble fertilizer for fruit development and sweetness.',why:['Enhances fruit sweetness.','Improves fruit size.','Rapid potassium availability.','Best for fruiting crops.'],variants:[{weight:'500 gm',price:299},{weight:'1 kg',price:459}]},
+  {id:29,name:'NUTRISOL-19:19:19',price:489,category:'watersoluble',img:'pics/nutrisol1.jpg',desc:'Balanced NPK water-soluble fertilizer for all growth stages.',why:['Balanced nutrient ratio.','Suitable for all crop stages.','Rapid nutrient availability.','Prevents nutrient deficiencies.'],variants:[{weight:'500 gm',price:319},{weight:'1 kg',price:489}]},
+  {id:30,name:'NUTRISOL-10:26:26',price:499,category:'watersoluble',img:'pics/nutrisol2.jpg',desc:'High phosphorus and potassium formulation for root and fruit development.',why:['Strong root development.','Enhanced fruiting potential.','Rapid nutrient uptake.','Ideal for fruit crops.'],variants:[{weight:'500 gm',price:329},{weight:'1 kg',price:499}]},
+  {id:31,name:'NUTRISOL-20:20:20',price:479,category:'watersoluble',img:'pics/nutrisol3.jpg',desc:'Perfectly balanced NPK for vegetative and reproductive growth.',why:['Universal application possible.','Complete nutrient balance.','Fast nutrient availability.','Suitable for all crops.'],variants:[{weight:'500 gm',price:319},{weight:'1 kg',price:479}]},
+  {id:32,name:'NUTRISOL-03:37:37',price:509,category:'watersoluble',img:'pics/nutrisol4.jpg',desc:'High phosphorus and potassium for flowering and fruiting stages.',why:['Maximizes flowering potential.','Enhances fruit development.','Improves crop quality.','Best for reproductive stage.'],variants:[{weight:'500 gm',price:339},{weight:'1 kg',price:509}]},
+  {id:33,name:'NUTRISOL-15:05:30+3Mgo',price:469,category:'watersoluble',img:'pics/nutrisol5.jpg',desc:'Balanced with magnesium for enhanced photosynthesis and nutrient uptake.',why:['Includes magnesium boost.','Improves leaf greenness.','Enhances nutrient efficiency.','Prevents chlorosis.'],variants:[{weight:'500 gm',price:309},{weight:'1 kg',price:469}]},
+  {id:34,name:'NUTRISOL-13:40:13',price:499,category:'watersoluble',img:'pics/nutrisol6.jpg',desc:'High phosphorus formulation for root and flower development.',why:['Promotes strong roots.','Enhances flowering.','Rapid nutrient availability.','Ideal for seedling stage.'],variants:[{weight:'500 gm',price:329},{weight:'1 kg',price:499}]},
+  {id:35,name:'NUTRISOL-10:54:10',price:519,category:'watersoluble',img:'pics/nutrisol7.jpg',desc:'Ultra-high phosphorus for maximum root and flower development.',why:['Strongest phosphorus formulation.','Promotes vigorous root growth.','Maximizes flowering.','Best for transplanting.'],variants:[{weight:'500 gm',price:349},{weight:'1 kg',price:519}]},
+  {id:36,name:'NUTRISOL-8:16:24+10CAO',price:489,category:'watersoluble',img:'pics/nutrisol8.jpg',desc:'High potassium with calcium for fruit development and cell strength.',why:['Strong cell wall development.','Enhanced fruit quality.','Prevents cracking and splitting.','Ideal for stone fruits.'],variants:[{weight:'500 gm',price:319},{weight:'1 kg',price:489}]},
+  {id:37,name:'FLOWMIN K-23%',price:399,category:'watersoluble',img:'pics/flowmink.jpg',desc:'High potassium concentrate for fruiting and stress tolerance.',why:['Concentrated potassium source.','Improves stress tolerance.','Enhances fruit sweetness.','Cost-effective for large areas.'],variants:[{weight:'500 gm',price:259},{weight:'1 kg',price:399}]},
+  {id:38,name:'FLOWMIN -CN',price:419,category:'watersoluble',img:'pics/flowmincn.jpg',desc:'Complete nutrient complex with enhanced microbial activity.',why:['Complete nutrient spectrum.','Microbial boosters included.','Rapid availability.','Holistic plant nutrition.'],variants:[{weight:'500 gm',price:279},{weight:'1 kg',price:419}]},
+  {id:39,name:'NUTRI-6',price:149,category:'watersoluble',img:'pics/nutri6.jpg',desc:'Economical multi-nutrient mix providing six essential elements.',why:['Cost-effective formula.','Six essential micronutrients.','Prevents multiple deficiencies.','Suitable for small farmers.'],variants:[{weight:'50 gm',price:80},{weight:'250 gm',price:149}]},
+  {id:40,name:'ZINC-33%',price:179,category:'watersoluble',img:'pics/zinc33.jpg',desc:'High-concentration zinc solution for efficient zinc supplementation.',why:['Highly concentrated formula.','Quick zinc availability.','Prevents zinc deficiency.','Economical for large holdings.'],variants:[{weight:'100 ml',price:109},{weight:'500 ml',price:179}]},
+  {id:41,name:'ZINC-12%',price:139,category:'watersoluble',img:'pics/zinc12.jpg',desc:'Balanced zinc solution suitable for all crops and soils.',why:['Universal zinc supplement.','Suitable for all crops.','Safe concentration.','Cost-effective option.'],variants:[{weight:'100 ml',price:89},{weight:'500 ml',price:139}]},
+  {id:42,name:'BOROXING',price:189,category:'watersoluble',img:'pics/boroxing.jpg',desc:'Boron supplement for flower and fruit development.',why:['Boron for flower formation.','Prevents flower drop.','Improves fruit set.','Essential for reproductive growth.'],variants:[{weight:'100 ml',price:109},{weight:'500 ml',price:189}]},
+  {id:43,name:'FERRON (L)',price:159,category:'watersoluble',img:'pics/ferronl.jpg',desc:'Iron supplement for correction of iron chlorosis.',why:['Corrects yellow leaves.','Improves chlorophyll.','Rapid iron availability.','Visible results within days.'],variants:[{weight:'100 ml',price:99},{weight:'500 ml',price:159}]},
+  {id:44,name:'MNS-30.5%',price:199,category:'watersoluble',img:'pics/mns.jpg',desc:'Magnesium, nitrogen, and sulfur complex for photosynthesis.',why:['Three essential elements.','Improves photosynthesis.','Prevents nutrient deficiencies.','Complete micronutrient complex.'],variants:[{weight:'100 ml',price:119},{weight:'500 ml',price:199}]},
+  {id:45,name:'COPSE (L)',price:169,category:'watersoluble',img:'pics/copsel.jpg',desc:'Liquid copper supplement for disease resistance.',why:['Disease prevention.','Improves plant immunity.','Prevents fungal infections.','Protective copper coating.'],variants:[{weight:'100 ml',price:99},{weight:'500 ml',price:169}]},
+  {id:46,name:'CH IRON',price:179,category:'watersoluble',img:'pics/chiron.jpg',desc:'Chelated iron for highly efficient iron availability.',why:['Highly available iron form.','Works in high pH soils.','Rapid chlorophyll formation.','Long-lasting effect.'],variants:[{weight:'100 ml',price:109},{weight:'500 ml',price:179}]},
+  {id:47,name:'MAGNILIFE',price:189,category:'watersoluble',img:'pics/magnilife.jpg',desc:'Advanced magnesium formulation with growth promoters.',why:['Enhanced magnesium availability.','Contains growth promoters.','Improves plant vigor.','Premium formulation.'],variants:[{weight:'100 ml',price:119},{weight:'500 ml',price:189}]},
+
+  // SPECIAL PRODUCTS
+  {id:48,name:'AGRISEAL',price:349,category:'special',img:'pics/agriseal.jpg',desc:'Soil coating agent for moisture retention and temperature regulation.',why:['Reduces water loss by 40%.','Regulates soil temperature.','Improves germination rate.','Reduces irrigation frequency.'],variants:[{weight:'500 ml',price:249},{weight:'1 L',price:349}]},
+  {id:49,name:'BOC',price:299,category:'special',img:'pics/boc.jpg',desc:'Beneficial organic compound for soil health and structure.',why:['Improves soil structure.','Enhances water retention.','Boosts microbial activity.','Sustainable soil management.'],variants:[{weight:'250 gm',price:199},{weight:'1 kg',price:299}]},
+  {id:50,name:'ELIXER',price:329,category:'special',img:'pics/elixer.jpg',desc:'Premium plant extract elixir for complete plant health.',why:['Complete plant nutrition.','Enhances plant immunity.','Improves overall health.','Natural plant extracts.'],variants:[{weight:'250 ml',price:229},{weight:'1 L',price:329}]},
+
+  // CIB PRODUCTS
+  {id:51,name:'INVICTUS',price:399,category:'cib',img:'pics/invictus.jpg',desc:'Premium biofortified seed treatment for disease and pest resistance.',why:['Seed protection coating.','Prevents seed rot.','Reduces seedling diseases.','Ensures healthy germination.'],variants:[{weight:'50 ml',price:279},{weight:'500 ml',price:399}]},
+  {id:52,name:'NATIVENEEM',price:289,category:'cib',img:'pics/nativeneem.jpg',desc:'Native neem-based biopesticide for organic pest management.',why:['100% neem extract.','Safe for beneficial insects.','Controls multiple pests.','Certified organic.'],variants:[{weight:'250 ml',price:189},{weight:'1 L',price:289}]},
+  {id:53,name:'NEEM SANJEEVANI',price:319,category:'cib',img:'pics/neemsan.jpg',desc:'Advanced neem formulation with adjuvants for enhanced efficacy.',why:['Enhanced neem formulation.','Better adherence to leaves.','Improved pest control.','Longer residual effect.'],variants:[{weight:'250 ml',price:219},{weight:'1 L',price:319}]},
+  {id:54,name:'PENTAZIA',price:359,category:'cib',img:'pics/pentazia.jpg',desc:'Multi-action biopesticide against sucking and chewing pests.',why:['Dual action against pests.','Contact and systemic action.','Safe for crops.','Biodegradable formula.'],variants:[{weight:'250 ml',price:239},{weight:'1 L',price:359}]},
+  {id:55,name:'NEOLIFE',price:299,category:'cib',img:'pics/neolife.jpg',desc:'Bio-stimulant promoting plant growth and stress resilience.',why:['Enhances plant vigor.','Stress tolerance improvement.','Boosts photosynthesis.','Natural growth promoter.'],variants:[{weight:'250 ml',price:199},{weight:'1 L',price:299}]},
+  {id:56,name:'DFUSE',price:279,category:'cib',img:'pics/dfuse.jpg',desc:'Dispersible fungicide for crop protection against fungal diseases.',why:['Prevents fungal diseases.','Protective and curative action.','Easy to apply.','Suitable for all crops.'],variants:[{weight:'250 ml',price:179},{weight:'1 L',price:279}]},
+  {id:57,name:'NEMATOFF',price:349,category:'cib',img:'pics/nematoff.jpg',desc:'Bio-nematicide for controlling soil nematode populations.',why:['Controls plant parasitic nematodes.','Improves root health.','Sustainable solution.','Long-term soil health.'],variants:[{weight:'500 ml',price:249},{weight:'1 L',price:349}]}
 ];
 
 
@@ -536,76 +653,59 @@ document.addEventListener('keydown', function(e){
 });
 
 async function checkUserAuth(){
-    const { data: { user } } = await supabase.auth.getUser();
-    if(user){
-        document.getElementById('authButtons').style.display = 'none';
-        document.getElementById('userInfoDisplay').style.display = 'flex';
-        document.getElementById('userNameDisplay').innerText = user.email.split('@')[0];
+    try{
+        const { data: { user } } = await supabase.auth.getUser();
+        if(user){
+            console.log('✅ User logged in:', user.email);
+            document.getElementById('authButtons').style.display = 'none';
+            document.getElementById('userInfoDisplay').style.display = 'flex';
+            document.getElementById('userNameDisplay').innerText = user.email.split('@')[0];
+        } else {
+            console.log('ℹ️ No user logged in');
+        }
+    }catch(e){
+        console.error('Auth check error:', e);
     }
 }
 
 async function logoutFromHome(){
-    await supabase.auth.signOut();
+    try{
+        await supabase.auth.signOut();
+        console.log('✅ Logged out');
+    }catch(e){
+        console.error('Logout error:', e);
+    }
     localStorage.removeItem('user');
     window.location.reload();
 }
 
-/* ---------- ABOUT: populate products info on About click ---------- */
-function showAboutProducts(evt){
-  if(evt && typeof evt.preventDefault === 'function') evt.preventDefault();
-  const aboutEl = document.getElementById('about');
-  const container = document.getElementById('aboutProducts');
-  if(!container) return;
-
-  // Header summary
-  const header = `
-    <h3 style="margin:6px 0 8px;color:var(--green)">About our Products</h3>
-    <p class="small">BIOFACTOR offers ${PRODUCTS.length} organic products designed for soil health and sustainable farming. Below is a brief overview of each product:</p>
-  `;
-
-  // Build concise product summaries
-  const listHtml = PRODUCTS.map(p => {
-    const short = (p.desc && p.desc.length>120) ? p.desc.slice(0,120).trim() + '…' : p.desc;
-    return `
-      <div style="text-align:left;padding:10px 0;border-top:1px solid #eee;display:flex;gap:12px;align-items:flex-start">
-        <img src="${p.img}" alt="${p.name}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;" onerror="this.onerror=null;this.src='https://via.placeholder.com/160x120?text=No+Image'">
-        <div style="flex:1">
-          <strong style="display:block">${p.name} — <span style="color:var(--green)">₹${p.price}</span></strong>
-          <div class="small" style="margin-top:6px">${short}</div>
-          <div class="small" style="margin-top:6px;color:#666">Category: ${p.category} • Variants: ${(p.variants||[]).map(v=>v.weight).join(', ') || 'Standard'}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  container.innerHTML = header + listHtml;
-
-  // Scroll footer into view
-  aboutEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
 /* ---------- verify local pics and fallback ---------- */
 async function verifyImages(){
   const fallback = 'https://via.placeholder.com/600x400?text=No+Image';
   for(let p of PRODUCTS){
     if(!p.img) { p.img = fallback; continue; }
-    // Only check local 'pics/' paths to avoid CORS delays for external URLs
     if(p.img.startsWith('pics/')){
       try{
         const res = await fetch(p.img, { method: 'HEAD' });
         if(!res.ok){
-          console.error('Missing image file for product', p.id, p.img);
+          console.warn('Missing image:', p.img);
           p.img = fallback;
         }
       }catch(e){
-        console.error('Error verifying image', p.img, e);
+        console.warn('Image check failed:', p.img);
         p.img = fallback;
       }
     }
   }
 }
 
-// call verify before first render
-(async ()=>{ await verifyImages(); renderProducts(PRODUCTS); updateCartUI(); })();
+// FIX: Call checkUserAuth on page load
+(async ()=>{ 
+  await verifyImages(); 
+  renderProducts(PRODUCTS); 
+  updateCartUI(); 
+  await checkUserAuth(); 
+})();
 </script>
 </body>
 </html>

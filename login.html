@@ -1,108 +1,114 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Login - BIOFACTOR</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login — BioFactor</title>
     <style>
-        body{margin:0;font-family:Inter,Arial;background:linear-gradient(135deg,#6ab04c 0%,#4d8f37 100%);display:flex;justify-content:center;align-items:center;height:100vh;padding:20px}
-        .card{background:white;padding:40px;width:100%;max-width:400px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,0.2)}
-        h2{color:#2d472c;margin:0 0 20px 0;text-align:center;font-size:24px}
-        .form-group{margin:15px 0}
-        label{display:block;color:#2d472c;font-weight:600;margin-bottom:6px;font-size:14px}
-        input{width:100%;padding:12px;border-radius:8px;border:1px solid #b6d8b0;font-size:14px}
-        input:focus{outline:none;border-color:#6ab04c;box-shadow:0 0 0 3px rgba(106,176,76,0.1)}
-        .btn{width:100%;padding:12px;border:none;background:#6ab04c;color:white;font-size:16px;font-weight:600;border-radius:8px;cursor:pointer;margin-top:10px;transition:background 0.3s}
-        .btn:hover{background:#4d8f37}
-        .btn:disabled{background:#ccc;cursor:not-allowed}
-        .error{color:#d32f2f;font-size:13px;margin-top:4px;display:none}
-        .link{text-align:center;margin-top:15px;font-size:14px;color:#666}
-        .link a{color:#6ab04c;text-decoration:none;font-weight:600}
-        .link a:hover{text-decoration:underline}
-        .loading{display:none;text-align:center;color:#6ab04c;font-weight:600}
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Inter, Arial, sans-serif; background: #f4f8f2; color: #2d472c; }
+        .login-container { max-width: 400px; margin: 60px auto; padding: 40px; background: white; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: #6ab04c; margin-bottom: 30px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid #d7e8d3; border-radius: 8px; font-size: 14px; }
+        .btn { width: 100%; padding: 10px; background: #6ab04c; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .btn:hover { opacity: 0.9; }
+        .message { text-align: center; margin-top: 12px; font-size: 13px; }
+        .success { color: #2ecc71; }
+        .error { color: #e74c3c; }
+        a { color: #6ab04c; text-decoration: none; }
     </style>
 </head>
 <body>
-
-<div class="card">
-    <h2>Login</h2>
-    
-    <div class="form-group">
-        <label for="loginEmail">Email Address</label>
-        <input id="loginEmail" type="email" placeholder="Enter your email" required>
-        <div class="error" id="emailError"></div>
+    <div class="login-container">
+        <h1>🌿 Login</h1>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="••••••••">
+        </div>
+        <button class="btn" onclick="handleLogin()">Sign In</button>
+        <div class="message" id="message"></div>
+        <p style="text-align:center;margin-top:20px;font-size:13px">
+            Don't have an account? <a href="signup.html">Sign up</a>
+        </p>
+        <p style="text-align:center;font-size:13px">
+            <a href="index.html">← Back to Shop</a>
+        </p>
     </div>
 
-    <div class="form-group">
-        <label for="loginPass">Password</label>
-        <input id="loginPass" type="password" placeholder="Enter your password" required>
-        <div class="error" id="passError"></div>
-    </div>
+    <script>
+        // Initialize Supabase (same as index.html)
+        const SUPABASE_URL = 'https://lgwjgdnmnaesimezfazu.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxnd2pnZG5tbmFlc2ltZXpmYXp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTUyMjMsImV4cCI6MjA3OTI5MTIyM30.q53rXc6EyJ4cryZ2Ll1itYur4vNbeR_KleBZGU49MUw';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    <div class="loading" id="loadingMsg">Logging in...</div>
-    <button class="btn" id="loginBtn" onclick="loginUser()">Login</button>
+        // Debug: log auth state changes
+        if (supabase && supabase.auth && typeof supabase.auth.onAuthStateChange === 'function') {
+          supabase.auth.onAuthStateChange((event, session) => {
+            console.log('Auth state change ->', event, session);
+          });
+        }
 
-    <div class="link">
-        Don't have an account? <a href="signup.html">Sign up here</a>
-    </div>
-</div>
+        async function handleLogin(){
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const msgEl = document.getElementById('message');
 
-<script>
-async function loginUser(){
-    const email = document.getElementById("loginEmail").value.trim();
-    const pass = document.getElementById("loginPass").value.trim();
+            if(!email || !password){
+                msgEl.textContent = '❌ Please enter email and password';
+                msgEl.className = 'error';
+                return;
+            }
 
-    document.querySelectorAll('.error').forEach(e => e.style.display = 'none');
+            try{
+                msgEl.textContent = 'Signing in...';
+                msgEl.className = '';
 
-    if(!email || !pass){
-        if(!email) document.getElementById("emailError").innerText = "Email required";
-        if(!pass) document.getElementById("passError").innerText = "Password required";
-        document.querySelectorAll('.error').forEach(e => { if(e.innerText) e.style.display = 'block'; });
-        return;
-    }
+                // keep full result for debugging
+                const result = await supabase.auth.signInWithPassword({ email, password });
+                console.log('signInWithPassword result:', result);
 
-    const btn = document.getElementById("loginBtn");
-    btn.disabled = true;
-    document.getElementById("loadingMsg").style.display = 'block';
+                // result may be { data, error } — check both
+                if(result.error){
+                    console.error('Auth error object:', result.error);
+                    msgEl.textContent = '❌ ' + (result.error.message || JSON.stringify(result.error));
+                    msgEl.className = 'error';
+                    return;
+                }
 
-    try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: email,
-            password: pass
+                if(result.data && result.data.user){
+                    console.log('✅ Signed in:', result.data.user);
+                    msgEl.textContent = '✅ Login successful! Redirecting...';
+                    msgEl.className = 'success';
+                    localStorage.setItem('user', JSON.stringify(result.data.user));
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+                    return;
+                }
+
+                // If neither error nor user, show full response
+                console.warn('Unexpected auth response:', result);
+                msgEl.textContent = '⚠️ Unexpected response. Check console/network.';
+                msgEl.className = 'error';
+
+            }catch(e){
+                // network or unexpected exceptions
+                console.error('Unexpected exception during login:', e);
+                msgEl.textContent = '⚠️ Network/error — check console and Network tab';
+                msgEl.className = 'error';
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('password').addEventListener('keypress', function(e){
+            if(e.key === 'Enter') handleLogin();
         });
-
-        if(error){
-            document.getElementById("emailError").innerText = error.message;
-            document.getElementById("emailError").style.display = 'block';
-            btn.disabled = false;
-            document.getElementById("loadingMsg").style.display = 'none';
-            return;
-        }
-
-        if(data.user){
-            localStorage.setItem('user', JSON.stringify(data.user));
-            setTimeout(() => {
-                window.location.href = "index.html";
-            }, 1000);
-        }
-    } catch(err){
-        document.getElementById("emailError").innerText = "Login failed: " + err.message;
-        document.getElementById("emailError").style.display = 'block';
-        btn.disabled = false;
-        document.getElementById("loadingMsg").style.display = 'none';
-    }
-}
-
-document.getElementById("loginPass").addEventListener('keypress', (e) => {
-    if(e.key === 'Enter') loginUser();
-});
-
-// Check if already logged in
-window.addEventListener('load', async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if(user) window.location.href = "index.html";
-});
-</script>
-
+    </script>
 </body>
 </html>
